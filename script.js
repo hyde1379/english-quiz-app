@@ -68,12 +68,16 @@ async function handleOCR(file) {
 }
 
 function displayWordChoices() {
-    resultsArea.innerHTML = "<h3>請勾選或修正單字：</h3>";
-    wordsList.forEach((word, index) => {
+    resultsArea.innerHTML = "<h3>請勾選單字表：</h3>";
+    wordsList.forEach((item, index) => {
+        // 現在 item 是一個物件 {word, translation, ...}
         resultsArea.innerHTML += `
-            <div class="word-item">
+            <div class="word-item" data-index="${index}">
                 <input type="checkbox" id="w-${index}" checked>
-                <input type="text" value="${word}" id="text-${index}" class="edit-input">
+                <div style="flex-grow:1; margin-left:10px;">
+                    <input type="text" value="${item.word}" id="text-${index}" class="edit-input" style="width:90%">
+                    <div style="font-size:0.8rem; color:gray;">${item.translation}</div>
+                </div>
             </div>
         `;
     });
@@ -81,19 +85,23 @@ function displayWordChoices() {
 
 // --- 修改「開始測驗」的邏輯，抓取修正後的文字 ---
 startBtn.addEventListener('click', () => {
+    const originalWords = [...wordsList]; // 備份原始物件資料
     wordsList = [];
     const items = document.querySelectorAll('.word-item');
-    items.forEach((item, index) => {
-        const checkbox = item.querySelector('input[type="checkbox"]');
-        const textInput = item.querySelector('.edit-input');
-        // 只抓取有勾選且被媽媽修正後的文字
+    items.forEach((itemDom) => {
+        const index = itemDom.getAttribute('data-index');
+        const checkbox = itemDom.querySelector('input[type="checkbox"]');
+        const textInput = itemDom.querySelector('.edit-input');
+        
         if (checkbox.checked) {
-            wordsList.push(textInput.value.trim()); // trim() 可以去除文字前後的空白
+            // 找出原本對應的物件，並更新可能被修改過的 word
+            let wordObj = originalWords[index];
+            wordObj.word = textInput.value.trim();
+            wordsList.push(wordObj);
         }
     });
 
     if (wordsList.length > 0) {
-        // 洗牌 (亂數排列)
         wordsList.sort(() => Math.random() - 0.5);
         currentWordIndex = 0;
         showQuestion();
@@ -103,22 +111,30 @@ startBtn.addEventListener('click', () => {
 });
 
 function showQuestion() {
-    // 1. 中間大字直接顯示正確單字
-    quizWordDisplay.innerText = wordsList[currentWordIndex]; 
-    quizWordDisplay.style.color = "#333";
+    const item = wordsList[currentWordIndex];
+    quizWordDisplay.innerText = item.word; 
     
-    // 2. 下方進度顯示，移除原本的小字答案
-    progressDisplay.innerHTML = `第 ${currentWordIndex + 1} / ${wordsList.length} 題`;
+    // 增加詳細資訊的顯示區 (翻譯、例句、同義詞)
+    const infoHtml = `
+        <div style="margin-top:20px; text-align:left; background:#f9f9f9; padding:15px; border-radius:10px;">
+            <p><strong>📖 翻譯：</strong>${item.translation}</p>
+            <p><strong>📝 例句：</strong><br><small>${item.example}</small></p>
+            ${item.synonyms && item.synonyms.length > 0 ? `<p><strong>🔗 同義詞：</strong>${item.synonyms.join(', ')}</p>` : ''}
+        </div>
+    `;
+    
+    // 這裡我們把資訊塞在進度顯示下方
+    progressDisplay.innerHTML = `第 ${currentWordIndex + 1} / ${wordsList.length} 題${infoHtml}`;
 }
 
 // --- 發音優化 ---
 document.getElementById('speak-btn').addEventListener('click', () => {
-    const word = wordsList[currentWordIndex];
-    if (!word) return;
+    const item = wordsList[currentWordIndex];
+    if (!item) return;
 
     window.speechSynthesis.cancel();
 
-    const utterance = new SpeechSynthesisUtterance(word);
+    const utterance = new SpeechSynthesisUtterance(item.word);
     
     // 重新獲取最新的語音列表 (有些瀏覽器動態載入比較慢)
     const voices = window.speechSynthesis.getVoices();
@@ -132,7 +148,7 @@ document.getElementById('speak-btn').addEventListener('click', () => {
 
     utterance.lang = 'en-US';
     utterance.rate = 0.7; // <--- 改這裡！(越高越快，建議範圍 0.5 ~ 1.0)
-    utterance.pitch = 1.2;  // 稍微提高音高，讓語調更有精神
+    utterance.pitch = 1.1;  // 稍微提高音高，讓語調更有精神
     
     window.speechSynthesis.speak(utterance);
 });

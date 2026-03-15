@@ -115,8 +115,10 @@ h1 { color: #1a73e8; margin-bottom: 25px; }
 }
 
 .btn-audio { 
-    background-color: #6c757d; 
+    /* 原本是 #6c757d (灰色)，現在改為 #1a73e8 (藍色) */
+    background-color: #1a73e8; 
     margin-bottom: 30px;
+    box-shadow: 0 4px 14px rgba(26, 115, 232, 0.3); /* 加上一點藍色的發光感 */
 }
 
 #image-input { display: none; }
