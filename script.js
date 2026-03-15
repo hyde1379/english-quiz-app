@@ -14,35 +14,78 @@ const progressDisplay = document.getElementById('progress');
 imageInput.addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    statusDiv.innerText = "正在辨識單字中...";
+
+    statusDiv.innerText = "正在傳送給家中的 AI 老師辨識中...";
     resultsArea.innerHTML = "";
-    Tesseract.recognize(file, 'eng').then(({ data: { text } }) => {
-        processOCR(text);
-    });
+
+    const reader = new FileReader();
+    reader.onloadend = async () => {
+        const base64Image = reader.result;
+        
+        try {
+            // 使用你提供的專屬 ngrok 網址
+            const response = await fetch("https://magnipotent-nontheatrically-latina.ngrok-free.dev/api/quiz-ocr", {
+                method: "POST",
+                headers: { 
+                    "Content-Type": "application/json",
+                    "X-API-KEY": "EnglishQuizSecret888" 
+                },
+                body: JSON.stringify({ image: base64Image })
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                wordsList = result.words;
+                statusDiv.innerText = `辨識完成！AI 發現了 ${wordsList.length} 個單字。`;
+                displayWordChoices();
+                startBtn.classList.remove('hidden');
+            } else {
+                statusDiv.innerText = "AI 辨識發生錯誤：" + result.error;
+            }
+        } catch (err) {
+            statusDiv.innerText = "無法連線到 AI 中繼站，請確認電腦已開機且執行中。";
+            console.error(err);
+        }
+    };
+    reader.readAsDataURL(file);
 });
 
-function processOCR(rawText) {
-    // 1. 先將文字轉小寫
-    const cleanText = rawText.toLowerCase().replace(/\n/g, " ");
-
-    // 2. 建立一個嚴格的過濾清單
-    // 只抓取長度為 3~15 之間的純英文字母單字
-    // 並且排除常見的詞性縮寫
-    const forbidden = ['adj', 'adv', 'det', 'noun', 'verb', 'pe', 'or'];
-    const words = cleanText.match(/[a-z]{3,15}/g) || [];
+// 修改後的辨識呼叫邏輯 (對接 ngrok 固定網址)
+async function handleOCR(file) {
+    statusDiv.innerText = "正在連線 AI 中繼站 (家中 PC)...";
     
-    // 3. 過濾掉重複、亂碼與詞性標籤
-    wordsList = [...new Set(words)]
-        .filter(w => !forbidden.includes(w))
-        .filter(w => w.length > 2); // 排除 ba, eh, ir 等短亂碼
+    const reader = new FileReader();
+    reader.onloadend = async () => {
+        const base64Image = reader.result;
+        
+        try {
+            // [關鍵修改]: 將 localhost:5001 換成你的 ngrok 網址
+            // 並確保使用 https 協定
+            const response = await fetch("https://magnipotent-nontheatrically-latina.ngrok-free.dev/api/quiz-ocr", {
+                method: "POST",
+                headers: { 
+                    "Content-Type": "application/json",
+                    "X-API-KEY": "EnglishQuizSecret888" 
+                },
+                body: JSON.stringify({ image: base64Image })
+            });
 
-    if (wordsList.length > 0) {
-        statusDiv.innerText = `辨識完成！建議您剔除不正確的單字。`;
-        displayWordChoices();
-        startBtn.classList.remove('hidden');
-    } else {
-        statusDiv.innerText = "辨識失敗，請嘗試拍更近一點。";
-    }
+            const result = await response.json();
+            if (result.success) {
+                wordsList = result.words;
+                statusDiv.innerText = `辨識成功！共有 ${wordsList.length} 個單字。`;
+                displayWordChoices(); // 顯示讓媽媽勾選的畫面
+                startBtn.classList.remove('hidden');
+            } else {
+                statusDiv.innerText = "AI 辨識失敗：" + result.error;
+                console.error("AI Error:", result.error);
+            }
+        } catch (err) {
+            statusDiv.innerText = "無法連線到家中中繼站，請確認電腦已啟動 ngrok。";
+            console.error("Fetch Error:", err);
+        }
+    };
+    reader.readAsDataURL(file);
 }
 
 function displayWordChoices() {
