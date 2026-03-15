@@ -74,3 +74,39 @@ body {
     outline: none;
     border-bottom: 2px solid #007bff;
 }
+
+/* 單字清單的每一行容器 */
+.word-item {
+    display: flex;
+    align-items: center; /* 垂直置中 */
+    padding: 10px;
+    border-bottom: 1px dashed #eee; /* 分隔線 */
+    background: #fafafa;
+    margin-bottom: 5px;
+    border-radius: 4px;
+}
+
+/* 讓勾選框變大 */
+.word-item input[type="checkbox"] {
+    width: 25px; /* 寬度 */
+    height: 25px; /* 高度 */
+    cursor: pointer;
+}
+
+/* 讓可手動修改單字的輸入框好看點 */
+.edit-input {
+    border: none;
+    border-bottom: 1px solid #ccc; /* 只留底線，像填空題一樣 */
+    margin-left: 10px; /* 跟勾選框保持一點距離 */
+    padding: 5px;
+    background: transparent;
+    font-size: 1.1rem;
+    color: #333;
+    width: 80%; /* 讓輸入框寬一點 */
+}
+
+/* 當輸入框被點擊時，底線變藍色 */
+.edit-input:focus {
+    outline: none;
+    border-bottom: 2px solid #007bff;
+}

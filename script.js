@@ -22,21 +22,31 @@ imageInput.addEventListener('change', async (e) => {
 });
 
 function processOCR(rawText) {
+    // 1. 先將文字轉小寫
     const cleanText = rawText.toLowerCase().replace(/\n/g, " ");
-    const forbidden = ['adj', 'adv', 'det', 'noun', 'verb'];
+
+    // 2. 建立一個嚴格的過濾清單
+    // 只抓取長度為 3~15 之間的純英文字母單字
+    // 並且排除常見的詞性縮寫
+    const forbidden = ['adj', 'adv', 'det', 'noun', 'verb', 'pe', 'or'];
     const words = cleanText.match(/[a-z]{3,15}/g) || [];
+    
+    // 3. 過濾掉重複、亂碼與詞性標籤
     wordsList = [...new Set(words)]
-        .filter(w => !forbidden.includes(w) && w.length > 2);
+        .filter(w => !forbidden.includes(w))
+        .filter(w => w.length > 2); // 排除 ba, eh, ir 等短亂碼
 
     if (wordsList.length > 0) {
-        statusDiv.innerText = `辨識完成！`;
+        statusDiv.innerText = `辨識完成！建議您剔除不正確的單字。`;
         displayWordChoices();
         startBtn.classList.remove('hidden');
+    } else {
+        statusDiv.innerText = "辨識失敗，請嘗試拍更近一點。";
     }
 }
 
 function displayWordChoices() {
-    resultsArea.innerHTML = "<h3>勾選要考的單字（可點擊文字修改）：</h3>";
+    resultsArea.innerHTML = "<h3>請勾選或修正單字：</h3>";
     wordsList.forEach((word, index) => {
         resultsArea.innerHTML += `
             <div class="word-item">
@@ -47,21 +57,26 @@ function displayWordChoices() {
     });
 }
 
-// --- 測驗邏輯 ---
+// --- 修改「開始測驗」的邏輯，抓取修正後的文字 ---
 startBtn.addEventListener('click', () => {
     wordsList = [];
-    document.querySelectorAll('.word-item').forEach(item => {
+    const items = document.querySelectorAll('.word-item');
+    items.forEach((item, index) => {
         const checkbox = item.querySelector('input[type="checkbox"]');
         const textInput = item.querySelector('.edit-input');
-        if (checkbox.checked) wordsList.push(textInput.value.trim());
+        // 只抓取有勾選且被媽媽修正後的文字
+        if (checkbox.checked) {
+            wordsList.push(textInput.value.trim()); // trim() 可以去除文字前後的空白
+        }
     });
 
     if (wordsList.length > 0) {
+        // 洗牌 (亂數排列)
         wordsList.sort(() => Math.random() - 0.5);
         currentWordIndex = 0;
+        showQuestion();
         captureSection.classList.add('hidden');
         quizSection.classList.remove('hidden');
-        showQuestion();
     }
 });
 
