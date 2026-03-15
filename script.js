@@ -116,19 +116,23 @@ document.getElementById('speak-btn').addEventListener('click', () => {
     const word = wordsList[currentWordIndex];
     if (!word) return;
 
-    // 先取消掉正在說的話，避免重疊
     window.speechSynthesis.cancel();
 
     const utterance = new SpeechSynthesisUtterance(word);
     
-    // 強制尋找英文語音包
+    // 重新獲取最新的語音列表 (有些瀏覽器動態載入比較慢)
     const voices = window.speechSynthesis.getVoices();
-    const enVoice = voices.find(v => v.lang.includes('en-US')) || voices.find(v => v.lang.includes('en'));
+    
+    // 優先順序：美式英文 -> 任何英文 -> 第一個可用的
+    const enVoice = voices.find(v => v.lang === 'en-US') || 
+                    voices.find(v => v.lang.includes('en')) ||
+                    voices[0];
+
     if (enVoice) utterance.voice = enVoice;
 
     utterance.lang = 'en-US';
-    utterance.rate = 0.7; // 速度慢一點點
-    utterance.pitch = 1; 
+    utterance.rate = 0.7; // <--- 改這裡！(越高越快，建議範圍 0.5 ~ 1.0)
+    utterance.pitch = 1.2;  // 稍微提高音高，讓語調更有精神
     
     window.speechSynthesis.speak(utterance);
 });
