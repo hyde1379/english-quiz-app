@@ -1,9 +1,11 @@
+/* 基本重設 */
 body {
-    font-family: -apple-system, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background-color: #f0f2f5;
     display: flex;
     justify-content: center;
-    padding: 20px;
+    padding: 10px; /* 手機版邊距縮小一點 */
+    margin: 0;
 }
 
 .container {
@@ -11,102 +13,110 @@ body {
     max-width: 500px;
     background: white;
     padding: 20px;
-    border-radius: 15px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    border-radius: 20px; /* 圓角加大更親和 */
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
     text-align: center;
+    margin-top: 20px;
 }
 
+h1 { color: #1a73e8; margin-bottom: 25px; }
+
+/* 按鈕基礎樣式 */
 .btn {
-    display: inline-block;
-    padding: 15px 30px;
-    margin: 10px;
+    display: block; /* 讓按鈕在手機上佔滿寬度好點擊 */
+    width: 100%;
+    box-sizing: border-box;
+    padding: 18px;
+    margin: 15px 0;
     background-color: #007bff;
     color: white;
     border: none;
-    border-radius: 10px;
+    border-radius: 12px;
     font-size: 1.2rem;
+    font-weight: bold;
     cursor: pointer;
+    transition: transform 0.1s, background-color 0.2s;
 }
+
+.btn:active { transform: scale(0.98); } /* 點擊時的縮小回饋 */
 
 .hidden { display: none; }
 
+/* 辨識結果勾選區 */
 .results-area {
     text-align: left;
     margin: 20px 0;
-    padding: 10px;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-    max-height: 200px;
+    padding: 15px;
+    border: 2px solid #eef0f2;
+    border-radius: 12px;
+    max-height: 350px; /* 增加高度，看單字比較方便 */
     overflow-y: auto;
+    background-color: #fdfdfd;
 }
 
-.btn-correct { background-color: #28a745; }
-.btn-wrong { background-color: #dc3545; }
-.btn-audio { background-color: #6c757d; width: 100%; }
-
-#image-input { display: none; } /* 隱藏原本醜醜的 input 鈕 */
-
-/* 單字清單的每一行容器 */
+/* 單字勾選清單行 */
 .word-item {
     display: flex;
     align-items: center;
-    padding: 8px;
-    border-bottom: 1px dashed #eee;
-    background: #fafafa;
+    padding: 12px;
+    border-bottom: 1px solid #eee;
     margin-bottom: 5px;
-    border-radius: 4px;
 }
 
-/* 讓媽媽手動修改單字的輸入框 */
-.edit-input {
-    border: none;               /* 拿掉原本醜醜的方框 */
-    border-bottom: 1px solid #ccc; /* 只留一條底線，像填空題一樣 */
-    margin-left: 10px;          /* 跟勾選框保持一點距離 */
-    padding: 5px;
-    background: transparent;    /* 背景透明 */
-    font-size: 1.1rem;
-    color: #333;
-    width: 80%;                 /* 讓輸入框寬一點比較好點擊 */
-}
-
-/* 當輸入框被點擊時，底線變藍色（比較顯眼） */
-.edit-input:focus {
-    outline: none;
-    border-bottom: 2px solid #007bff;
-}
-
-/* 單字清單的每一行容器 */
-.word-item {
-    display: flex;
-    align-items: center; /* 垂直置中 */
-    padding: 10px;
-    border-bottom: 1px dashed #eee; /* 分隔線 */
-    background: #fafafa;
-    margin-bottom: 5px;
-    border-radius: 4px;
-}
-
-/* 讓勾選框變大 */
 .word-item input[type="checkbox"] {
-    width: 25px; /* 寬度 */
-    height: 25px; /* 高度 */
+    width: 28px;
+    height: 28px;
+    margin-right: 15px;
     cursor: pointer;
 }
 
-/* 讓可手動修改單字的輸入框好看點 */
+/* 讓媽媽修改單字的輸入框 */
 .edit-input {
+    flex-grow: 1;
     border: none;
-    border-bottom: 1px solid #ccc; /* 只留底線，像填空題一樣 */
-    margin-left: 10px; /* 跟勾選框保持一點距離 */
-    padding: 5px;
-    background: transparent;
-    font-size: 1.1rem;
+    border-bottom: 2px solid #ddd;
+    padding: 8px;
+    font-size: 1.2rem;
     color: #333;
-    width: 80%; /* 讓輸入框寬一點 */
+    background: transparent;
 }
 
-/* 當輸入框被點擊時，底線變藍色 */
 .edit-input:focus {
     outline: none;
-    border-bottom: 2px solid #007bff;
+    border-bottom: 2px solid #1a73e8;
+    background-color: #f0f7ff;
 }
+
+/* 測驗模式樣式 */
+.quiz-card {
+    padding: 20px 10px;
+}
+
+#quiz-word {
+    font-size: 3.5rem; /* 單字加大，超顯眼 */
+    color: #202124;
+    margin: 30px 0;
+    word-wrap: break-word;
+}
+
+#progress {
+    font-size: 1rem;
+    color: #5f6368;
+    background: #e8f0fe;
+    padding: 5px 15px;
+    border-radius: 20px;
+    display: inline-block;
+}
+
+/* 按鈕顏色區分 */
+.btn-correct { 
+    background-color: #28a745; 
+    box-shadow: 0 4px 14px rgba(40, 167, 69, 0.3);
+}
+
+.btn-audio { 
+    background-color: #6c757d; 
+    margin-bottom: 30px;
+}
+
+#image-input { display: none; }

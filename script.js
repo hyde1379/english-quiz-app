@@ -10,78 +10,57 @@ const captureSection = document.getElementById('capture-section');
 const quizWordDisplay = document.getElementById('quiz-word');
 const progressDisplay = document.getElementById('progress');
 
-// --- 辨識邏輯 ---
+// --- 辨識邏輯監聽器 (只保留這一個) ---
 imageInput.addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file) return;
 
-    statusDiv.innerText = "正在傳送給家中的 AI 老師辨識中...";
-    resultsArea.innerHTML = "";
+    // 統一呼叫處理函數
+    handleOCR(file);
+});
+
+// 統一的辨識呼叫邏輯
+async function handleOCR(file) {
+    statusDiv.innerText = "正在連線 AI 中繼站 (家中 PC)...";
+    resultsArea.innerHTML = ""; // 清空舊結果
+
+    // 從網址列抓取 token (確保安全性)
+    const urlParams = new URLSearchParams(window.location.search);
+    const userToken = urlParams.get('token'); 
 
     const reader = new FileReader();
     reader.onloadend = async () => {
         const base64Image = reader.result;
         
         try {
-            // 使用你提供的專屬 ngrok 網址
             const response = await fetch("https://magnipotent-nontheatrically-latina.ngrok-free.dev/api/quiz-ocr", {
                 method: "POST",
                 headers: { 
                     "Content-Type": "application/json",
-                    "X-API-KEY": "EnglishQuizSecret888" 
+                    "X-API-KEY": "EnglishQuizSecret888",
+                    "X-ACCESS-TOKEN": userToken || "" 
                 },
                 body: JSON.stringify({ image: base64Image })
             });
 
+            // 處理授權失敗
+            if (response.status === 403) {
+                statusDiv.innerText = "🚫 存取被拒：請使用正確的授權連結。";
+                return;
+            }
+
             const result = await response.json();
+
             if (result.success) {
                 wordsList = result.words;
                 statusDiv.innerText = `辨識完成！AI 發現了 ${wordsList.length} 個單字。`;
-                displayWordChoices();
+                displayWordChoices(); // 顯示勾選畫面
                 startBtn.classList.remove('hidden');
             } else {
                 statusDiv.innerText = "AI 辨識發生錯誤：" + result.error;
             }
         } catch (err) {
-            statusDiv.innerText = "無法連線到 AI 中繼站，請確認電腦已開機且執行中。";
-            console.error(err);
-        }
-    };
-    reader.readAsDataURL(file);
-});
-
-// 修改後的辨識呼叫邏輯 (對接 ngrok 固定網址)
-async function handleOCR(file) {
-    statusDiv.innerText = "正在連線 AI 中繼站 (家中 PC)...";
-    
-    const reader = new FileReader();
-    reader.onloadend = async () => {
-        const base64Image = reader.result;
-        
-        try {
-            // [關鍵修改]: 將 localhost:5001 換成你的 ngrok 網址
-            // 並確保使用 https 協定
-            const response = await fetch("https://magnipotent-nontheatrically-latina.ngrok-free.dev/api/quiz-ocr", {
-                method: "POST",
-                headers: { 
-                    "Content-Type": "application/json",
-                    "X-API-KEY": "EnglishQuizSecret888" 
-                },
-                body: JSON.stringify({ image: base64Image })
-            });
-
-            const result = await response.json();
-            if (result.success) {
-                wordsList = result.words;
-                statusDiv.innerText = `辨識成功！共有 ${wordsList.length} 個單字。`;
-                displayWordChoices(); // 顯示讓媽媽勾選的畫面
-                startBtn.classList.remove('hidden');
-            } else {
-                statusDiv.innerText = "AI 辨識失敗：" + result.error;
-                console.error("AI Error:", result.error);
-            }
-        } catch (err) {
-            statusDiv.innerText = "無法連線到家中中繼站，請確認電腦已啟動 ngrok。";
+            statusDiv.innerText = "無法連線到 AI 中繼站，請確認電腦已啟動。";
             console.error("Fetch Error:", err);
         }
     };
@@ -124,13 +103,12 @@ startBtn.addEventListener('click', () => {
 });
 
 function showQuestion() {
-    // 關鍵修改：顯示目前的單字讓媽媽看，但小孩那邊可以透過擺放位置避開
-    quizWordDisplay.innerText = "???"; 
+    // 1. 中間大字直接顯示正確單字
+    quizWordDisplay.innerText = wordsList[currentWordIndex]; 
     quizWordDisplay.style.color = "#333";
-    progressDisplay.innerHTML = `
-        第 ${currentWordIndex + 1} / ${wordsList.length} 題<br>
-        <small style="color: #666;">題目答案：<b id="mom-answer">${wordsList[currentWordIndex]}</b></small>
-    `;
+    
+    // 2. 下方進度顯示，移除原本的小字答案
+    progressDisplay.innerHTML = `第 ${currentWordIndex + 1} / ${wordsList.length} 題`;
 }
 
 // --- 發音優化 ---
@@ -155,22 +133,13 @@ document.getElementById('speak-btn').addEventListener('click', () => {
     window.speechSynthesis.speak(utterance);
 });
 
-// 錯了：顯示一下正確答案
-document.getElementById('wrong-btn').addEventListener('click', () => {
-    quizWordDisplay.innerText = wordsList[currentWordIndex];
-    quizWordDisplay.style.color = "#dc3545"; // 變紅色
-    setTimeout(() => {
-        quizWordDisplay.innerText = "???";
-        quizWordDisplay.style.color = "#333";
-    }, 2000);
-});
-
 // 正確：下一題
 document.getElementById('correct-btn').addEventListener('click', () => {
     if (currentWordIndex < wordsList.length - 1) {
         currentWordIndex++;
         showQuestion();
     } else {
+        // 完成測驗特效
         confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
         setTimeout(() => {
             alert("🎉 太棒了！全部測驗通過！");
