@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英文單字小測驗</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/tesseract.js@v4.0.1/dist/tesseract.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>Mom's English Quiz</h1>
+
+        <section id="capture-section">
+            <div class="camera-box">
+                <input type="file" id="image-input" accept="image/*" capture="environment">
+                <label for="image-input" class="btn">📸 拍下單字表</label>
+            </div>
+            <div id="status">準備就緒</div>
+            <div id="ocr-results" class="results-area">
+                </div>
+            <button id="start-quiz-btn" class="btn hidden">開始測驗</button>
+        </section>
+
+        <section id="quiz-section" class="hidden">
+            <div class="quiz-card">
+                <h2 id="quiz-word">? ? ?</h2>
+                <div class="controls">
+                    <button id="speak-btn" class="btn btn-audio">📢 聽發音</button>
+                    <div class="score-controls">
+                        <button id="wrong-btn" class="btn btn-wrong">❌ 錯了</button>
+                        <button id="correct-btn" class="btn btn-correct">⭕ 正確</button>
+                    </div>
+                </div>
+                <p id="progress">第 0 / 0 題</p>
+            </div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</body>
+</html>

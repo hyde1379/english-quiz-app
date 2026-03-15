@@ -1,0 +1,76 @@
+body {
+    font-family: -apple-system, sans-serif;
+    background-color: #f0f2f5;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 500px;
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+.btn {
+    display: inline-block;
+    padding: 15px 30px;
+    margin: 10px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+.hidden { display: none; }
+
+.results-area {
+    text-align: left;
+    margin: 20px 0;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.btn-correct { background-color: #28a745; }
+.btn-wrong { background-color: #dc3545; }
+.btn-audio { background-color: #6c757d; width: 100%; }
+
+#image-input { display: none; } /* 隱藏原本醜醜的 input 鈕 */
+
+/* 單字清單的每一行容器 */
+.word-item {
+    display: flex;
+    align-items: center;
+    padding: 8px;
+    border-bottom: 1px dashed #eee;
+    background: #fafafa;
+    margin-bottom: 5px;
+    border-radius: 4px;
+}
+
+/* 讓媽媽手動修改單字的輸入框 */
+.edit-input {
+    border: none;               /* 拿掉原本醜醜的方框 */
+    border-bottom: 1px solid #ccc; /* 只留一條底線，像填空題一樣 */
+    margin-left: 10px;          /* 跟勾選框保持一點距離 */
+    padding: 5px;
+    background: transparent;    /* 背景透明 */
+    font-size: 1.1rem;
+    color: #333;
+    width: 80%;                 /* 讓輸入框寬一點比較好點擊 */
+}
+
+/* 當輸入框被點擊時，底線變藍色（比較顯眼） */
+.edit-input:focus {
+    outline: none;
+    border-bottom: 2px solid #007bff;
+}
